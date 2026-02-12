@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  npm init -y</npm>
+  npm install express body-parser cors
+  const express = require('express');
+  const app = express();
+
+  const PORT = process.env.PORT || 3000;
+
+  app.get('/', (req, res) => {
+    res.sendFile("My Spelling Game/index.html", { root: __dirname });
+  });
+
+  app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+  });
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Spelling Game</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="header-gradient text-white py-5">
+    <div class="container">
+      <h1 class="display-4 fw-bold mb-2">🎯 Spelling Master</h1>
+      <p class="lead mb-0">Master spelling with interactive lessons</p>
+    </div>
+  </header>
+
+  <main class="container py-5">
+    <div class="app card shadow-lg border-0 p-5">
+      <!-- Registration / Student Info -->
+      <section id="registration" class="mb-5">
+        <div class="step-badge mb-3">
+          <span class="badge bg-primary-gradient">Step 1</span>
+          <h2 class="h4 d-inline-block ms-2">Student Registration</h2>
+        </div>
+        <form id="regForm" class="row g-3 align-items-end">
+          <div class="col-md-5">
+            <label class="form-label fw-semibold">📝 Student Name</label>
+            <input id="studentName" class="form-control form-control-lg border-primary" placeholder="Enter your full name" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold">🎓 Grade & Section</label>
+            <input id="grade" class="form-control form-control-lg border-primary" placeholder="e.g., 6-A">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">🆔 LRN / ID</label>
+            <input id="lrn" class="form-control form-control-lg border-primary" placeholder="Your ID">
+          </div>
+          <div class="col-12">
+            <button type="button" id="saveReg" class="btn btn-primary btn-lg px-5">✓ Register & Continue</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Level select -->
+      <section id="levelSelect" class="mb-5 d-none">
+        <div class="step-badge mb-4">
+          <span class="badge bg-success-gradient">Step 2</span>
+          <h2 class="h4 d-inline-block ms-2">Choose Your Level</h2>
+        </div>
+        <div class="level-buttons d-flex gap-3 justify-content-center">
+          <button class="btn btn-outline-primary btn-lg level-btn px-5" data-level="easy">
+            <div class="h5 mb-1">🟢 Easy</div>
+            <small>Start here</small>
+          </button>
+          <button class="btn btn-outline-primary btn-lg level-btn px-5" data-level="average">
+            <div class="h5 mb-1">🟡 Average</div>
+            <small>Challenge yourself</small>
+          </button>
+          <button class="btn btn-outline-primary btn-lg level-btn px-5" data-level="difficult">
+            <div class="h5 mb-1">🔴 Difficult</div>
+            <small>Master level</small>
+          </button>
+        </div>
+      </section>
+
+      <!-- Game area -->
+      <section id="gameArea" class="d-none">
+        <div id="gameCard" class="card border-0 shadow-lg p-4">
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <div class="game-stat">
+                <small class="text-muted">Round</small>
+                <div class="h3 fw-bold text-primary"><span id="roundNum">0</span>/10</div>
+              </div>
+            </div>
+            <div class="col-md-6 text-end">
+              <div class="game-stat">
+                <small class="text-muted">Level</small>
+                <div class="h3 fw-bold text-success"><span id="currentLevelLabel">Easy</span></div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="prompt-box bg-light p-4 rounded mb-4">
+            <div id="prompt" class="fs-5 text-center mb-2">Listen to the word and type the spelling.</div>
+          </div>
+          
+          <div class="mb-4">
+            <div id="choicesContainer" class="d-flex flex-wrap gap-2 justify-content-center"></div>
+          </div>
+          
+          <div class="action-buttons d-flex gap-2 justify-content-center">
+            <button id="speakBtn" class="btn btn-lg btn-info text-white">
+              <span class="fs-5">🔊</span> Listen
+            </button>
+            <button id="submitBtn" class="btn btn-lg btn-success">
+              <span class="fs-5">✓</span> Submit
+            </button>
+            <button id="endBtn" class="btn btn-lg btn-outline-danger">
+              <span class="fs-5">⏹</span> End Game
+            </button>
+          </div>
+          
+          <div id="gameStatus" class="mt-4 text-center"></div>
+        </div>
+      </section>
+
+      <!-- Results / Logging -->
+      <section id="results" class="mt-5 d-none">
+        <div class="step-badge mb-4">
+          <span class="badge bg-info">Results</span>
+          <h2 class="h4 d-inline-block ms-2">Your Performance</h2>
+        </div>
+        
+        <div class="result-summary card border-0 bg-light p-4 mb-4">
+          <div id="scoreSummary"></div>
+        </div>
+        
+        <div class="action-section">
+          <h5 class="mb-3">Export & Save</h5>
+          <div class="d-flex flex-wrap gap-2 mb-4">
+            <button id="downloadCsv" class="btn btn-outline-primary">📥 Download CSV</button>
+            <button id="downloadExcel" class="btn btn-outline-success">📊 Download Excel</button>
+            <button id="saveLocal" class="btn btn-outline-secondary">💾 Save to Records</button>
+          </div>
+          
+          <h5 class="mb-3">Continue</h5>
+          <div class="d-flex flex-wrap gap-2">
+            <button id="restartBtn" class="btn btn-warning">🔄 Restart Level</button>
+            <button id="nextLevelBtn" class="btn btn-primary d-none">⏭ Next Level →</button>
+            <button id="backMainBtn" class="btn btn-light border">🏠 Back to Menu</button>
+          </div>
+        </div>
+      </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-light border-top py-4 mt-5">
+    <div class="container text-center text-muted">
+      <p class="mb-0">© 2026 Spelling Master. Keep practicing! 💪</p>
+    </div>
+  </footer>
+
+  <script src="src/js/game.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</body>
+</html>
